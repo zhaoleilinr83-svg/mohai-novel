@@ -22,11 +22,26 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/configure-pages@v5
         with:
           enablement: true
+
+      - name: Fetch site bundle from Supabase
+        env:
+          SB_URL: https://ymtajfthxhamkwnhrezn.supabase.co
+          SB_KEY: sb_publishable_EQ3q5-e27ycUd-FwOe4EJw_3B4Em5Ux
+        run: |
+          set -euo pipefail
+          mkdir -p site
+          curl -fsS "$SB_URL/rest/v1/site_bundle?select=content&path=eq.index.html" \
+            -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY" -o bundle.json
+          jq -r '.[0].content' bundle.json > site/index.html
+          ls -l site/index.html
+
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: site
+
       - id: deployment
         uses: actions/deploy-pages@v4
